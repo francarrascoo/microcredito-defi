@@ -84,7 +84,7 @@ async function refrescar() {
 
 async function cargarEventos() {
   const filtros = [pool.filters.ColateralDepositado(), pool.filters.PrestamoPagado(), pool.filters.GarantiaLiquidada()];
-  const logs = (await Promise.all(filtros.map((x) => poolRO.queryFilter(x, 0)))).flat();
+  const logs = (await Promise.all(filtros.map((x) => poolRO.queryFilter(x, C.desdeBloque || 0)))).flat();
   logs.sort((a, b) => b.blockNumber - a.blockNumber || b.index - a.index);
   const ul = $("log"); ul.replaceChildren();
   if (!logs.length) { const li = document.createElement("li"); li.className = "hint"; li.textContent = "Aún no hay eventos."; ul.append(li); return; }
@@ -100,6 +100,7 @@ async function cargarEventos() {
   }
 }
 
+if (C.colateral) $("colat").value = C.colateral;
 $("btnConectar").onclick = conectar;
 $("btnFaucet").onclick = () => run("Acuñar TCRED", async () => (await token.mint(cuenta, ethers.parseEther("100"))).wait());
 $("btnPedir").onclick = () => run("Pedir crédito", async () => {
